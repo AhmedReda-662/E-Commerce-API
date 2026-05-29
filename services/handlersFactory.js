@@ -33,10 +33,14 @@ exports.createOne = (Model) =>
     res.status(201).json({ data: newDocument });
   });
 
-exports.getOne = (Model, modelName) =>
+exports.getOne = (Model, modelName, populateOptions) =>
   asyncHandler(async (req, res, next) => {
     const { id } = req.params;
-    const document = await Model.findById(id);
+    let query = Model.findById(id);
+    if (populateOptions) {
+      query = query.populate(populateOptions);
+    }
+    const document = await query;
     if (!document) {
       return next(new ApiError(`No ${modelName} found with id ${id}`, 404));
     }

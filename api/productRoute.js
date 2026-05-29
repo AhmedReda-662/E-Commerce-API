@@ -17,9 +17,13 @@ const {
   updateProductValidator,
 } = require("../utils/validator/productValidator");
 
+const reviewsRoute = require("./reviewRoute");
+
 const authService = require("../services/authService");
 
 const router = express.Router();
+
+router.use("/:productId/reviews", reviewsRoute);
 
 router
   .route("/")

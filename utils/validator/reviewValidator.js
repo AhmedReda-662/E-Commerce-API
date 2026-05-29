@@ -34,14 +34,43 @@ exports.createReviewValidator = [
 ];
 
 exports.updateReviewValidator = [
-  check("id").isMongoId().whithMessage("Invalid Review id format").custom(async (val , { req}) => {
-    // check if review ownership before update
-    
-  }) ,
+  check("id")
+    .isMongoId()
+    .withMessage("Invalid Review id format")
+    .custom(async (val, { req }) => {
+      // check if review ownership before update
+      const review = await ReviewModel.findById(val);
+      if (!review) {
+        return Promise.reject(new Error("There is no review for this id"));
+      }
+      if (review.user._id.toString() !== req.user._id.toString()) {
+        return Promise.reject(
+          new Error("You are not allowed to update this review"),
+        );
+      }
+      return true;
+    }),
   validatorMiddleware,
 ];
 
 exports.deleteReviewValidator = [
-  check("id").isMongoId().withMessage("Invalid Review id format"),
+  check("id")
+    .isMongoId()
+    .withMessage("Invalid Review id format")
+    .custom(async (val, { req }) => {
+      // check if review ownership before delete
+      if (req.user.role === "user") {
+        const review = await ReviewModel.findById(val);
+        if (!review) {
+          return Promise.reject(new Error("There is no review for this id"));
+        }
+        if (review.user._id.toString() !== req.user._id.toString()) {
+          return Promise.reject(
+            new Error("You are not allowed to delete this review"),
+          );
+        }
+      }
+      return true;
+    }),
   validatorMiddleware,
 ];

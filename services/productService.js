@@ -48,7 +48,11 @@ exports.getProducts = factory.getAll(ProductModel);
 // @desc   Get specific product by id
 // @route  Get /api/v1/product/:id
 // @access Public
-exports.getProduct = factory.getOne(ProductModel, "product");
+exports.getProduct = factory.getOne(
+  ProductModel,
+  "product",
+  (populateOptions = { path: "reviews" }),
+);
 
 // @desc   Create product
 // @route  POST /api/product

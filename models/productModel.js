@@ -69,7 +69,11 @@ const productSchema = new mongoose.Schema(
       default: 0,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  },
 );
 
 const setImageUrl = (doc) => {
@@ -89,6 +93,12 @@ const setImageUrl = (doc) => {
 productSchema.post("init", (doc) => setImageUrl(doc));
 
 productSchema.post("save", (doc) => setImageUrl(doc));
+
+productSchema.virtual("reviews", {
+  ref: "Review",
+  foreignField: "product",
+  localField: "_id",
+}); // virtual field to get all reviews of a product
 
 // Mongoose query middleware
 productSchema.pre(/^find/, function (next) {

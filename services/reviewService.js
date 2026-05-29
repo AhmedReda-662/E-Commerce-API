@@ -1,6 +1,13 @@
 const factory = require("./handlersFactory");
 const ReviewModel = require("../models/reviewModel");
 
+exports.createFilterObject = (req, res, next) => {
+  let filterObject = {};
+  if (req.params.productId) filterObject = { product: req.params.productId };
+  req.filterObject = filterObject;
+  next();
+};
+
 // @desc  Get list of reviews
 // @route GET/api/v1/reviews
 // @access public
@@ -10,6 +17,12 @@ exports.getReviews = factory.getAll(ReviewModel);
 // @route  Get /api/v1/reviews/:id
 // @access Public
 exports.getReview = factory.getOne(ReviewModel, "review");
+
+exports.setProductIdAndUserIdToBody = (req, res, next) => {
+  if (!req.body.product) req.body.product = req.params.productId;
+  if (!req.body.user) req.body.user = req.user._id;
+  next();
+};
 
 // @desc   Create review
 // @route  POST /api/v1/reviews
